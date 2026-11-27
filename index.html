@@ -122,16 +122,16 @@
   .lede { font-size: 1.2rem; color: var(--ink); }
   .muted { color: var(--muted); }
 
-  .about-grid { display: grid; grid-template-columns: 1fr; gap: 32px; }
-  @media (min-width: 800px) { .about-grid { grid-template-columns: 2fr 1fr; gap: 64px; } }
+  .about-grid { display: grid; grid-template-columns: 1fr; gap: 56px; }
   .about-intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
   @media (min-width: 560px) { .about-intro { flex-direction: row; gap: 32px; } }
   .portrait {
     display: block; flex: none; width: clamp(260px, 32vw, 360px); max-width: 100%; height: auto;
     border-radius: 4px; background: var(--surface);
   }
-  .facts { border-top: 1px solid var(--line); }
-  .facts div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .facts { margin: 0; }
+  .facts div { padding: 14px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+  @media (min-width: 800px) { .facts { columns: 2; column-gap: 64px; } }
   .facts dt { font-size: 0.95rem; font-weight: 700; color: var(--muted); }
   .facts dd { margin: 2px 0 0; }
   .facts dd + dd { margin-top: 8px; }
