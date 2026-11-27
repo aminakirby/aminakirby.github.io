@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amina Kirby — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E7EAEE;
+    --surface: #F5F6F8;
+    --ink: #1C2630;
+    --muted: #5A6672;
+    --line: #C9CFD6;
+    --accent: #5A4BD1;
+    --bar: rgba(245, 246, 248, 0.82);
+    --display: "Syne", "Helvetica Neue", Arial, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+    --header-h: 64px;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #161C22; --surface: #1F272F; --ink: #E4E8EC; --muted: #9AA5B0;
+      --line: #34404B; --accent: #A89CFF; --bar: rgba(22, 28, 34, 0.82);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #161C22; --surface: #1F272F; --ink: #E4E8EC; --muted: #9AA5B0;
+    --line: #34404B; --accent: #A89CFF; --bar: rgba(22, 28, 34, 0.82);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0; min-height: 100%;
+    background: var(--bg); color: var(--ink);
+    font-family: var(--body); font-size: 17px; line-height: 1.6;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px); z-index: 10;
+    background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  /* Dashboard bar */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--bar);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    max-width: 1200px; margin: 0 auto; height: var(--header-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(16px, 4vw, 40px); gap: 16px;
+  }
+  .name {
+    font-family: var(--display); font-weight: 700; font-size: 1.15rem;
+    letter-spacing: -0.01em; text-decoration: none; white-space: nowrap;
+  }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(4px, 1.5vw, 12px); }
+  nav li { position: relative; }
+  .tab {
+    display: block; font: inherit; font-size: 0.95rem; color: var(--muted);
+    background: none; border: 0; cursor: pointer; text-decoration: none;
+    padding: 8px 10px; border-radius: 6px;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+  .caret { display: inline-block; margin-left: 4px; transition: transform .15s; font-size: 0.7em; }
+  .tab[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  .menu {
+    position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; white-space: nowrap;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px; display: none;
+  }
+  .menu.open { display: block; }
+  .menu a {
+    display: block; padding: 10px 12px; border-radius: 5px;
+    text-decoration: none; font-size: 0.95rem;
+  }
+  .menu a:hover, .menu a[aria-current="page"] { background: var(--bg); }
+
+  /* Splash */
+  .splash { position: fixed; inset: 0; z-index: 0; background: #0F1620; }
+  .splash { overflow: hidden; }
+  .splash { touch-action: none; cursor: crosshair; }
+  .swirl {
+    position: absolute; inset: 0; margin: 0; overflow: hidden;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+    font-size: clamp(10px, 1.1vw, 14px); line-height: 1.2;
+    color: #A9A1FF; white-space: pre; user-select: none; -webkit-user-select: none;
+    --cx: 50%; --cy: 50%; --rot: 0rad;   /* set by the script: spiral center and color rotation */
+  }
+  /* Colors sweep around the spiral's center and turn slowly with it. Every color is bright
+     against the dark splash background. Browsers that can't clip a gradient to text keep
+     the single color above. */
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .swirl {
+      color: transparent;
+      background: conic-gradient(from var(--rot) at var(--cx) var(--cy),
+        #A9A1FF, #7AB8FF, #5CE1FF, #4DE1C1, #9BFF6B, #FFE066, #FFB547,
+        #FF8A5C, #FF5C8A, #FF7AE0, #C69CFF, #A9A1FF);
+      -webkit-background-clip: text; background-clip: text;
+    }
+  }
+  .fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* Content pages */
+  main.page { padding: calc(var(--header-h) + 56px) clamp(16px, 4vw, 40px) 80px; max-width: 1200px; margin: 0 auto; }
+  .page h2 { font-family: var(--display); font-size: clamp(2.2rem, 7vw, 4rem); line-height: 1; letter-spacing: -0.03em; margin: 0 0 32px; font-weight: 700; }
+  .page p { max-width: 62ch; margin: 0 0 1em; }
+  .lede { font-size: 1.2rem; color: var(--ink); }
+  .muted { color: var(--muted); }
+
+  .about-grid { display: grid; grid-template-columns: 1fr; gap: 32px; }
+  @media (min-width: 800px) { .about-grid { grid-template-columns: 2fr 1fr; gap: 64px; } }
+  .about-intro { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  @media (min-width: 560px) { .about-intro { flex-direction: row; gap: 32px; } }
+  .portrait {
+    display: block; flex: none; width: clamp(260px, 32vw, 360px); max-width: 100%; height: auto;
+    border-radius: 4px; background: var(--surface);
+  }
+  .facts { border-top: 1px solid var(--line); }
+  .facts div { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-size: 0.95rem; font-weight: 700; color: var(--muted); }
+  .facts dd { margin: 2px 0 0; }
+  .facts dd + dd { margin-top: 8px; }
+  .tool-group { display: block; font-size: 0.8rem; color: var(--muted); }
+
+  .projects { display: grid; gap: 48px; }
+  .project { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  @media (min-width: 800px) { .project { grid-template-columns: 3fr 2fr; gap: 40px; } }
+  .thumb { aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: var(--surface); }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .thumb.photo { aspect-ratio: 4 / 3; }
+  .thumb.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.video { aspect-ratio: 16 / 9; background: #000; }
+  .thumb iframe { width: 100%; height: 100%; display: block; border: 0; }
+  .yt-link { position: relative; display: block; width: 100%; height: 100%; }
+  .yt-link img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .yt-play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 68px; height: 48px; border-radius: 12px; background: rgba(15, 22, 32, 0.8);
+    display: grid; place-items: center; color: #fff; font-size: 22px;
+  }
+  .yt-link:hover .yt-play { background: #E53935; }
+  .project h3 { font-family: var(--display); font-size: 1.5rem; margin: 0 0 4px; font-weight: 700; letter-spacing: -0.01em; }
+  .project .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+
+  .contact-list { list-style: none; padding: 0; margin: 0; max-width: 560px; border-top: 1px solid var(--line); }
+  .contact-list li { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .contact-list a { font-size: 1.1rem; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+
+  .link-list { list-style: none; padding: 0; margin: 0; max-width: 720px; border-top: 1px solid var(--line); }
+  .link-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .link-name { font-family: var(--display); font-size: 1.3rem; font-weight: 700; }
+  .link-meta { color: var(--muted); }
+  .link-list a:hover .link-name { color: var(--accent); }
+
+  .awards { list-style: none; padding: 0; margin: 0; max-width: 720px; border-top: 1px solid var(--line); }
+  .awards li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .awards .year { color: var(--accent); font-weight: 500; padding-top: 3px; }
+  .awards h3 { font-family: var(--display); font-size: 1.3rem; margin: 0 0 2px; font-weight: 700; }
+  .awards p { margin: 0; }
+  .awards h3 a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .awards h3 a:hover { color: var(--accent); }
+  .awards .ext { font-size: 0.8em; color: var(--muted); }
+
+  [hidden] { display: none !important; }
+
+  /* Three-line menu */
+  nav { position: relative; }
+  .menu-toggle {
+    width: 44px; height: 44px; margin-right: -10px; display: grid; place-content: center; gap: 5px;
+    background: none; border: 0; border-radius: 8px; cursor: pointer;
+  }
+  .menu-toggle:hover { background: var(--bg); }
+  .menu-toggle span { display: block; width: 22px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform .2s, opacity .2s; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .panel {
+    list-style: none; margin: 0; padding: 8px; display: none;
+    position: absolute; right: 0; top: calc(100% + 10px); min-width: 250px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  }
+  @media (max-width: 560px) {
+    nav { position: static; }
+    .panel { left: 12px; right: 12px; top: calc(100% + 8px); min-width: 0; }
+  }
+  .panel.open { display: block; }
+  .panel .tab {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    text-align: left; padding: 12px 14px; font-size: 1rem; color: var(--ink); border-radius: 6px;
+  }
+  .panel .tab:hover { background: var(--bg); }
+  .panel .tab[aria-current="page"] { background: var(--bg); box-shadow: inset 3px 0 0 var(--accent); border-radius: 0 6px 6px 0; }
+  .panel .menu { position: static; min-width: 0; border: 0; background: none; padding: 0 0 6px 14px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="name" href="#home">Amina Kirby</a>
+    <nav aria-label="Main" id="mainNav">
+      <button class="menu-toggle" id="menuBtn" aria-expanded="false" aria-controls="mainMenu" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="panel" id="mainMenu">
+        <li><a class="tab" href="#about" data-view="about">About</a></li>
+        <li>
+          <button class="tab" id="projectsBtn" aria-expanded="false" aria-controls="projectsMenu">Projects<span class="caret" aria-hidden="true">▼</span></button>
+          <div class="menu" id="projectsMenu">
+            <a href="#integrations" data-view="integrations">AV &amp; IT Integrations</a>
+            <a href="#code" data-view="code">Code &amp; Programming</a>
+            <a href="#art" data-view="art">Artist Works</a>
+          </div>
+        </li>
+        <li><a class="tab" href="#links" data-view="links">Links</a></li>
+        <li><a class="tab" href="#awards" data-view="awards">Awards</a></li>
+        <li><a class="tab" href="#contact" data-view="contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- HOME: swirling ASCII field. Its settings are in the script at the bottom (RAMP and render). -->
+<section id="home" data-page>
+  <div class="splash" role="img" aria-label="A swirling pattern of text characters that follows your pointer">
+    <pre class="swirl" id="swirl" aria-hidden="true"></pre>
+    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<main class="page" id="about" data-page hidden>
+  <h2>About</h2>
+  <div class="about-grid">
+    <div class="about-intro">
+      <img class="portrait" src="images/profile_pic.jpg" alt="Portrait of Amina Kirby smiling outdoors in front of green trees" width="1114" height="2048">
+      <div>
+      <p class="lede">I design and integrate AV and IT systems, build applications, and make audiovisual art. Replace this with two or three sentences about what you do and why.</p>
+      <p>Use this space for your background: where you trained, the tools and materials you work with, and the kind of role or collaboration you’re looking for next.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Based In</dt><dd>Oakland, California</dd></div>
+      <div><dt>Education</dt><dd>MFA, Electronic Music &amp; Recording Media, Mills College, 2019</dd><dd>BA, Music Technology &amp; Audio Production, The Evergreen State College, 2010</dd></div>
+      <div><dt>Certifications</dt>
+        <dd><span class="tool-group">AVIXA, October 2025</span>CTS, CTS-I</dd>
+        <dd><span class="tool-group">Q-SYS Online Training, April 2026</span>Level 1, Level 2, Video 101, Control 101, Control 201, Quantum Level 1, QREM, VisionSuite, Seervision</dd>
+        <dd><span class="tool-group">Extron, October 2025</span>Network AV Specialist, XTP-E Systems Design Engineer, AV Associate, Control Specialist</dd>
+        <dd><span class="tool-group">Netgear, February 2026</span>Pro AV Certification Level 1, Level 2</dd>
+        <dd><span class="tool-group">Dante, November 2024</span>Level 1, Level 2, Level 3, Mastery</dd>
+        <dd><span class="tool-group">OSHA, October 2025</span>10-Hour Certification</dd>
+        <dd><span class="tool-group">FCC, April 2026</span>Amateur Radio General Class License</dd>
+        <dd><span class="tool-group">Harvard University, April 2021</span>CS50</dd>
+      </div>
+      <div><dt>Proficiencies</dt>
+        <dd><span class="tool-group">AV &amp; IT Hardware</span>Q-SYS Cores &amp; Peripherals, Extron DSPs, AMX Controllers &amp; Peripherals, Netgear Switches &amp; Routers</dd>
+        <dd><span class="tool-group">AV Software</span>Q-SYS Designer, Dante Controller, Extron PCS/DPX, AMX NetLinx Studio, MadMapper</dd>
+        <dd><span class="tool-group">Systems &amp; Device Management</span>Jamf, Kaltura, Q-SYS Reflect, Epiphan Cloud</dd>
+        <dd><span class="tool-group">Programming</span>Python, Lua, Shell, Bash, Visual Studio Code, PlatformIO, Arduino IDE</dd>
+        <dd><span class="tool-group">Microcontrollers</span>ESP32, Raspberry Pi, Teensy</dd>
+        <dd><span class="tool-group">AI &amp; LLM Services</span>Azure OpenAI, OpenAI API, Claude, Gemini</dd>
+        <dd><span class="tool-group">CAD &amp; Design</span>Eagle CAD, Illustrator, Photoshop</dd>
+      </div>
+      <div><dt>Current Employment & Title</dt><dd>Senior AV/IT Engineer, UC Berkeley School of Law</dd></div>
+    </dl>
+  </div>
+</main>
+
+<main class="page" id="integrations" data-page hidden>
+  <h2>AV &amp; IT Integrations</h2>
+  <div class="projects" data-list="integrations"></div>
+</main>
+
+<main class="page" id="code" data-page hidden>
+  <h2>Code &amp; Programming</h2>
+  <div class="projects" data-list="code"></div>
+</main>
+
+<main class="page" id="art" data-page hidden>
+  <h2>Artist Works</h2>
+  <div class="projects" data-list="art"></div>
+</main>
+
+<main class="page" id="links" data-page hidden>
+  <h2>Links</h2>
+  <p class="lede">Code, music, video and documents in one place.</p>
+  <ul class="link-list">
+    <li><a href="https://github.com/aminakirby" target="_blank" rel="noopener"><span class="link-name">GitHub</span><span class="link-meta">github.com/aminakirby <span aria-hidden="true">↗</span></span></a></li>
+    <li><a href="https://foxdye.bandcamp.com/" target="_blank" rel="noopener"><span class="link-name">Bandcamp</span><span class="link-meta">foxdye.bandcamp.com <span aria-hidden="true">↗</span></span></a></li>
+    <li><a href="https://www.youtube.com/aminafoxdye" target="_blank" rel="noopener"><span class="link-name">YouTube</span><span class="link-meta">youtube.com/aminafoxdye <span aria-hidden="true">↗</span></span></a></li>
+    <li><a href="files/resume.pdf" download="Amina-Kirby-Resume.pdf"><span class="link-name">CV</span><span class="link-meta">PDF Download <span aria-hidden="true">↓</span></span></a></li>
+  </ul>
+</main>
+
+<main class="page" id="awards" data-page hidden>
+  <h2>Awards</h2>
+  <ol class="awards">
+    <li><span class="year">2026</span><div><h3><a href="https://www.law.berkeley.edu/article/three-berkeley-law-standouts-receive-chancellors-outstanding-staff-award/" target="_blank" rel="noopener">Chancellor’s Outstanding Staff Award <span class="ext" aria-hidden="true">↗</span></a></h3><p class="muted">UC Berkeley, March 2026</p></div></li>
+    <li><span class="year">2024</span><div><h3>Designing AI Technical Support Tools For Classrooms</h3><p class="muted">Conference Presentation, UC Tech 2024, Accepted June 2024</p></div></li>
+    <li><span class="year">2024</span><div><h3>Women Who Rock IT Award</h3><p class="muted">UC Berkeley, March 2024</p></div></li>
+    <li><span class="year">2023</span><div><h3>Staff Appreciation &amp; Recognition Award</h3><p class="muted">UC Berkeley, June 2023</p></div></li>
+    <li><span class="year">2019</span><div><h3>Community Spirit Award</h3><p class="muted">Mills College, June 2019</p></div></li>
+    <li><span class="year">2018</span><div><h3>Robert R. Bergis &amp; Theodor W. Rosenberg Scholarship</h3><p class="muted">Pride Foundation, June 2018</p></div></li>
+    <li><span class="year">2017</span><div><h3>Music Graduate Scholarship</h3><p class="muted">Mills College, Awarded For 2017 And 2018</p></div></li>
+  </ol>
+</main>
+
+<main class="page" id="contact" data-page hidden>
+  <h2>Contact</h2>
+  <p class="lede">The best way to reach me is by email.</p>
+  <ul class="contact-list">
+    <li><span class="muted">Email</span><a href="mailto:aminafoxdye@gmail.com">aminafoxdye@gmail.com</a></li>
+    <li><span class="muted">Instagram</span><a href="https://www.instagram.com/aminafoxdye/" target="_blank" rel="noopener">@aminafoxdye</a></li>
+    <li><span class="muted">Facebook</span><a href="https://www.facebook.com/aminafoxdye/" target="_blank" rel="noopener">facebook.com/aminafoxdye</a></li>
+  </ul>
+</main>
+
+<script>
+  // Edit your projects here. Each needs a title, meta line and description.
+  const projects = {
+    integrations: [
+      { title: "Classroom 130", meta: "UC Berkeley School of Law, Berkeley, CA", image: "images/130.jpg", alt: "Tiered law classroom with two projection screens, a camera mounted between them, and a lectern with a microphone and iPad", text: "A tiered lecture classroom with dual projection screens, a centered PTZ camera for lecture capture, and an iPad-controlled lectern with a gooseneck microphone. A wireless lavalier or handheld mic covers presenters who move around the room. A USB Zoom cable at the podium routes the room's camera, microphones, and speakers to any laptop for hybrid classes, and every session can be recorded. The on-screen help page points users to the Media Services hotline and the AV Help Bot." },
+      { title: "Classroom 12", meta: "UC Berkeley School of Law, Berkeley, CA", image: "images/12.jpg", alt: "Seminar classroom with curved tables, two projection screens and a lectern with a microphone and iPad", text: "A seminar-style classroom with curved table rows, dual projection screens, and wall-mounted speakers. Instructors control the room from an iPad at the lectern and use a gooseneck lectern microphone or a wireless lavalier or handheld mic. The room has a USB Zoom cable at the podium for hybrid teaching, and classes can be recorded." },
+      { title: "Warren Room (295)", meta: "UC Berkeley School of Law, Berkeley, CA", image: "images/Warren.jpg", alt: "Event room with round tables, table microphones on stands and a large projection screen", text: "A 64-seat event and banquet space with a ceiling-mounted projector, a large projection screen, and ceiling speakers throughout. Four wireless handheld microphones on table stands let audience members join the discussion, and a lavalier mic is available for the presenter. Events can be recorded or connected to Zoom through the podium's USB cable." }
+    ],
+    code: [
+      { title: "Designing AI Tools Sub Group, Law School ChatBot Pilot", meta: "April 4, 2024, Video With Amina Kirby", video: "https://www.youtube.com/embed/mDEHoVLwtWA?si=ApzlQVdn2NZ3b1bo", text: "A talk on the AV Help Bot, an AI assistant I built and piloted on the lectern iPads in 20 Berkeley Law classrooms. Instructors type a question such as how to share a laptop or start a Zoom session, and get step-by-step help for the room they are standing in. Each iPad identifies its room, and a Python FastAPI server loads that room's own prompt describing its equipment and procedures before sending the question to an Azure OpenAI model. The bot remembers up to five exchanges for follow-up questions and then resets for the next user. It also logs every question and answer to a per-room file, which shows where instructors get stuck and helps refine each room's instructions. I later added a custom MCP (Model Context Protocol) server that lets the bot act as well as answer: when an instructor asks for something like switching what's on the projector or turning up a microphone, the bot sends the command directly to that room's AV control system." },
+      { title: "Kaltura Publish Manager", meta: "macOS Desktop App, Python, CustomTkinter, Kaltura API", text: "A desktop tool that turns on auto-publishing for Kaltura lecture recordings in Canvas (bCourses). By default, new recordings wait in a moderation queue until someone approves them by hand. Staff enter a course ID to find that course's Kaltura channel and switch publishing on, so recordings appear in the course's Media Gallery as soon as they finish processing. The app also looks up a scheduled Kaltura recording event and links a course site to the whole event series, so every class session lands in the right course automatically. It signs in with Kaltura app tokens stored in the macOS Keychain and runs API calls in the background so the interface stays responsive." }
+    ],
+    art: [
+      { title: "Humechanics Live At Stanbridge Academy", meta: "December 2022, Live Performance, Stanbridge Academy", video: "https://www.youtube.com/embed/LeIA59i8yFs", text: "The piece, where it was shown, and the media and technology behind it." },
+      { title: "Humechanics Instruments", meta: "Video", video: "https://www.youtube.com/embed/p5cEB-BLV3A", text: "The instruments, how they were built, and how they are played." },
+      { title: "Foxdye Live At Chin Stroke House Party", meta: "March 2018, Live Performance, Chin Stroke House Party", video: "https://www.youtube.com/embed/URnEiS8pilI", text: "The set, who you played with, and how the sound was made." }
+    ]
+  };
+
+  const hues = { integrations: 255, code: 200, art: 320 };
+  function placeholder(hue, i) {
+    const c = `hsl(${hue + i * 18} 45% 52%)`;
+    return `<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="160" height="100" fill="hsl(${hue} 25% 22%)"/>
+      <circle cx="${100 - i * 30}" cy="50" r="38" fill="${c}" opacity=".55"/>
+      <circle cx="${100 - i * 30}" cy="50" r="18" fill="${c}"/></svg>`;
+  }
+  // YouTube won't play embeds on a page opened straight from disk (file://): it shows
+  // "Error 153" because no website address is sent. In that case show the video's
+  // thumbnail linking to YouTube instead; once the site is hosted, the player is embedded.
+  function videoThumb(p) {
+    const id = (p.video.match(/(?:embed\/|v=|youtu\.be\/)([\w-]{11})/) || [])[1];
+    if (location.protocol === "file:" && id) {
+      return `<div class="thumb video"><a class="yt-link" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Watch video: ${p.title} (opens YouTube)">
+        <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span class="yt-play" aria-hidden="true">▶</span></a></div>`;
+    }
+    return `<div class="thumb video"><iframe src="${p.video}" title="Video: ${p.title}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+  }
+  for (const [key, list] of Object.entries(projects)) {
+    document.querySelector(`[data-list="${key}"]`).innerHTML = list.map((p, i) => `
+      <article class="project">
+        ${p.video ? videoThumb(p) : p.image ? `<div class="thumb photo"><img src="${p.image}" alt="${p.alt || ""}" loading="lazy"></div>` : `<div class="thumb">${placeholder(hues[key], i)}</div>`}
+        <div><h3>${p.title}</h3><div class="meta">${p.meta}</div><p>${p.text}</p></div>
+      </article>`).join("");
+  }
+
+  const nav = document.getElementById("mainNav");
+  const menuBtn = document.getElementById("menuBtn");
+  const panel = document.getElementById("mainMenu");
+  const btn = document.getElementById("projectsBtn");
+  const menu = document.getElementById("projectsMenu");
+  const setMenu = open => { menu.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); };
+  const setPanel = open => {
+    panel.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", open);
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    if (!open) setMenu(false);
+  };
+  menuBtn.addEventListener("click", e => { e.stopPropagation(); setPanel(!panel.classList.contains("open")); });
+  btn.addEventListener("click", e => { e.stopPropagation(); setMenu(!menu.classList.contains("open")); });
+  document.addEventListener("click", e => { if (!nav.contains(e.target)) setPanel(false); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && panel.classList.contains("open")) { setPanel(false); menuBtn.focus(); }
+  });
+
+  const projectViews = ["integrations", "code", "art"];
+  function show() {
+    let view = location.hash.slice(1);
+    if (!document.getElementById(view) || !document.getElementById(view).hasAttribute("data-page")) view = "home";
+    document.querySelectorAll("[data-page]").forEach(p => p.hidden = p.id !== view);
+    document.querySelectorAll("[data-view]").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (projectViews.includes(view)) btn.setAttribute("aria-current", "page"); else btn.removeAttribute("aria-current");
+    setPanel(false);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", show);
+  show();
+
+  // ---------- Splash animation ----------
+  // The spiral drifts around the screen on its own. The pointer or finger pulls its eye
+  // toward it while the outer arms keep drifting. Colored glitter, glitch streaks and row
+  // tears run on their own; clicks and taps add glitch fireworks.
+  const SPEED = 0.5;     // spiral and ambient glitch speed (1 = the original version)
+  const FX_SPEED = 0.75;  // speed of the click and tap fireworks
+  const WANDER = 0.4;   // how far the spiral drifts from the middle (fraction of the screen)
+  const TWIST = 2;     // how tightly the arms wind, per row of text (the original was about 0.55)
+  const FOLLOW = 0.01;   // how quickly the eye catches up with the pointer (1 = the original version)
+  const SPIN = 5;        // how fast the spiral turns (1 = the original version)
+  const field = document.getElementById("swirl");
+  const home = document.getElementById("home");
+  const splash = document.querySelector(".splash");
+  const fx = document.getElementById("fx");
+  const ctx = fx.getContext("2d");
+  const RAMP = " .,:-=+*%#@";             // light to dense
+  const GLYPHS = "*+x#%@&$!?/|<>=~^";
+  // Every color is bright against the dark splash background (contrast 6:1 or better),
+  // and each recolored character is drawn on its own dark backing.
+  const PALETTE = ["#FF5C8A", "#FF8A5C", "#FFB547", "#FFE066", "#9BFF6B", "#4DE1C1",
+                   "#5CE1FF", "#7AB8FF", "#C69CFF", "#FF7AE0"];
+  const SPLASH_BG = "#0F1620";
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pick = s => s[(Math.random() * s.length) | 0];
+  const rand = n => (Math.random() * n) | 0;
+
+  let cols = 0, rows = 0, cw = 8, ch = 14;
+  const mid = () => [window.innerWidth / 2, window.innerHeight / 2];
+  // A slow, looping path that never quite repeats, so the spiral drifts around the screen
+  const wander = t => {
+    if (reduceMotion) return mid();
+    const w = window.innerWidth, h = window.innerHeight;
+    return [w / 2 + w * WANDER * (0.7 * Math.sin(t * 0.00045) + 0.3 * Math.sin(t * 0.00113 + 1.3)),
+            h / 2 + h * WANDER * (0.7 * Math.sin(t * 0.00037) + 0.3 * Math.sin(t * 0.00089 + 2.1))];
+  };
+  let [ex, ey] = mid(), [tx, ty] = mid();   // eye position and where it is heading
+  let pointerActive = false;                // while false, the eye follows the drift path
+  let vx = 0, vy = 0, energy = 0;
+  let sparks = [], rings = [], blocks = [], tints = [];
+  const tears = new Map();                  // row -> { shift, until }
+  let nextAmbient = 0;
+
+  // Repeatable per-cell noise, so glitches hold for a moment instead of flickering every frame
+  function hash(i, j, s) {
+    let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(s, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // Measures the character grid. Only works while the home page is showing: a hidden
+  // page measures as zero width, which would make the grid infinitely wide and freeze the tab.
+  function measure() {
+    if (home.hidden) return false;
+    const size = parseFloat(getComputedStyle(field).fontSize);
+    const probe = document.createElement("span");
+    probe.textContent = "M".repeat(40);
+    field.appendChild(probe);
+    const w = probe.getBoundingClientRect().width / 40;
+    probe.remove();
+    if (!(w > 0) || !(size > 0)) return false;
+    cw = w;
+    ch = size * 1.2;
+    cols = Math.ceil(window.innerWidth / cw) + 1;
+    rows = Math.ceil(window.innerHeight / ch) + 1;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    fx.width = Math.round(window.innerWidth * dpr);
+    fx.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `${size}px ${getComputedStyle(field).fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+  }
+
+  function render(t) {
+    const spin = t * 0.0015 * SPIN, lines = [];
+    const [bx, by] = wander(t);
+    const twist = TWIST / ch;
+    field.style.setProperty("--cx", `${ex}px`);
+    field.style.setProperty("--cy", `${ey}px`);
+    field.style.setProperty("--rot", `${spin * 0.4}rad`);
+    const pullX = ex - bx, pullY = ey - by;
+    const reach = Math.max(160, Math.min(window.innerWidth, window.innerHeight) * 0.45);
+    const reach2 = reach * reach;
+    const boost = 1 + Math.min(energy, 3);
+    // The number of arms drifts between 2 and 6, blending smoothly between whole numbers
+    const arms = 4 + 2 * Math.sin(t * 0.0003);
+    const a0 = Math.floor(arms), blend = arms - a0;
+    const slot = Math.floor(t / 120);          // how often the glitter reshuffles
+    const hueShift = t * 0.0004;               // colors travel around the spiral
+    tints = [];
+    for (let j = 0; j < rows; j++) {
+      const y = j * ch + ch / 2;
+      const tear = tears.get(j), shift = tear ? tear.shift : 0;
+      let line = "";
+      for (let i = 0; i < cols; i++) {
+        const x = (i + shift) * cw + cw / 2;
+        const ddx = x - ex, ddy = y - ey;
+        const f = Math.exp(-(ddx * ddx + ddy * ddy) / reach2);
+        const px = x - (bx + pullX * f), py = y - (by + pullY * f);
+        const r = Math.hypot(px, py);
+        const th = Math.atan2(py, px);
+        const phase = r * twist + 7 * boost / (1 + r * 0.012) - spin;
+        let v = (Math.sin(th * a0 + phase) * (1 - blend) + Math.sin(th * (a0 + 1) + phase) * blend) * 0.5 + 0.5;
+        v = v * v * (3 - 2 * v);                 // sharper edges, so the tighter arms stay distinct
+        v *= 0.4 + 0.6 * Math.exp(-r / 700);     // outer arms fade less, so more turns stay visible
+        const k = Math.min(RAMP.length - 1, (v * RAMP.length) | 0);
+        const n = hash(i, j, slot);
+        if (n < 0.025) {
+          line += GLYPHS[(n * 1e5 | 0) % GLYPHS.length];      // scattered glitch characters
+        } else {
+          line += RAMP[k];
+          if (k >= 5 && n > 0.72) {                           // colored glitter on the dense arms
+            const c = Math.floor(((th / (2 * Math.PI) + 1) + r * 0.003 + hueShift) * PALETTE.length);
+            tints.push(i, j, k, ((c % PALETTE.length) + PALETTE.length) % PALETTE.length);
+          }
+        }
+      }
+      lines.push(line);
+    }
+    field.textContent = lines.join("\n");
+  }
+
+  function cell(i, j, g, color) {
+    if (i < 0 || j < 0 || i >= cols || j >= rows) return;
+    const x = i * cw, y = j * ch;
+    ctx.fillStyle = SPLASH_BG;
+    ctx.fillRect(x - 0.5, y, cw + 1, ch);
+    ctx.fillStyle = color;
+    ctx.fillText(g, x + cw / 2, y + ch / 2);
+  }
+  const cellAt = (x, y, g, color) => cell(Math.floor(x / cw), Math.floor(y / ch), g, color);
+
+  function spawnSparks(x, y, n, power, colors, crackle) {
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = (0.12 + Math.random() * 0.4) * power;
+      sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, age: 0,
+        life: (500 + Math.random() * 700) * power, color: pick(colors), g: pick(GLYPHS),
+        crackle: crackle > 0 && Math.random() < 0.35 ? crackle : 0 });
+    }
+    if (sparks.length > 1500) sparks.splice(0, sparks.length - 1500);
+  }
+
+  function burst(x, y) {
+    const colors = [pick(PALETTE), pick(PALETTE), pick(PALETTE), pick(PALETTE)];
+    // Main shell, with sparks that crackle into smaller bursts up to two generations deep
+    spawnSparks(x, y, 90, 1.25, colors, 2);
+    // Three shockwaves, one after another
+    for (let k = 0; k < 3; k++) {
+      rings.push({ x, y, age: -k * 180, life: 700 + k * 200, color: colors[k], id: rand(1e6) });
+    }
+    // Glitch streaks and corrupted patches scattered around the burst
+    for (let k = 0; k < 30; k++) {
+      blocks.push({
+        i: Math.floor(x / cw + (Math.random() - 0.5) * 44), j: Math.floor(y / ch + (Math.random() - 0.5) * 22),
+        len: 2 + rand(12), h: 1 + rand(3), delay: Math.random() * 700, life: 50 + Math.random() * 180, age: 0, color: pick(colors)
+      });
+    }
+    // The rows around the burst tear sideways
+    const j0 = Math.floor(y / ch);
+    for (let r = -8; r <= 8; r++) {
+      if (Math.random() < 0.5) tears.set(j0 + r, { shift: (1 + rand(10)) * (Math.random() < 0.5 ? -1 : 1), until: clock + 100 + Math.random() * 300 });
+    }
+  }
+
+  // Glitches that happen on their own: streaks of color and rows that tear sideways
+  function ambient(t) {
+    if (t < nextAmbient) return;
+    nextAmbient = t + 50 + Math.random() * 220;
+    for (let k = 1 + rand(3); k > 0; k--) {
+      blocks.push({ i: rand(cols), j: rand(rows), len: 3 + rand(16), h: 1, delay: 0,
+        life: 80 + Math.random() * 260, age: 0, color: pick(PALETTE) });
+    }
+    // Now and then a whole patch of characters gets corrupted
+    if (Math.random() < 0.3) {
+      blocks.push({ i: rand(cols), j: rand(rows), len: 4 + rand(14), h: 2 + rand(5), delay: 0,
+        life: 60 + Math.random() * 200, age: 0, color: pick(PALETTE) });
+    }
+    if (Math.random() < 0.6) {
+      const j0 = rand(rows), height = 1 + rand(6), shift = (2 + rand(10)) * (Math.random() < 0.5 ? -1 : 1);
+      for (let r = 0; r < height; r++) tears.set(j0 + r, { shift, until: t + 80 + Math.random() * 240 });
+    }
+  }
+
+  function drawFx(dt, t) {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    ambient(t);
+    for (const [j, tear] of tears) if (tear.until < t) tears.delete(j);
+
+    for (let k = 0; k < tints.length; k += 4) cell(tints[k], tints[k + 1], RAMP[tints[k + 2]], PALETTE[tints[k + 3]]);
+
+    // Expanding ring of scrambled characters
+    const reach = Math.min(window.innerWidth, window.innerHeight) * 0.35;
+    rings = rings.filter(r => (r.age += dt) < r.life);
+    for (const r of rings) {
+      if (r.age < 0) continue;
+      const rad = reach * Math.sqrt(r.age / r.life);
+      const steps = Math.max(12, Math.ceil((2 * Math.PI * rad) / cw));
+      const s = Math.floor(r.age / 50);
+      for (let k = 0; k < steps; k++) {
+        const n = hash(k, r.id, s);
+        if (n > 0.3) continue;
+        const a = (k / steps) * Math.PI * 2;
+        const d = rad + (n / 0.3 - 0.5) * ch * 2;
+        cellAt(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d, GLYPHS[k % GLYPHS.length], n < 0.22 ? r.color : PALETTE[k % PALETTE.length]);
+      }
+    }
+
+    // Short horizontal glitch streaks
+    blocks = blocks.filter(b => (b.age += dt) < b.delay + b.life);
+    for (const b of blocks) {
+      if (b.age < b.delay) continue;
+      for (let r = 0; r < (b.h || 1); r++) {
+        for (let k = 0; k < b.len; k++) cell(b.i + k, b.j + r, pick(GLYPHS), Math.random() < 0.7 ? b.color : pick(PALETTE));
+      }
+    }
+
+    // Sparks that fly out, fall slightly, flicker and sometimes crackle into smaller bursts
+    const drag = Math.pow(0.985, dt / 16), alive = [], pops = [];
+    for (const s of sparks) {
+      s.age += dt;
+      if (s.age >= s.life) { if (s.crackle) pops.push(s); continue; }
+      s.vx *= drag;
+      s.vy = s.vy * drag + 0.00035 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      if (Math.random() < 0.35 * FX_SPEED) s.g = pick(GLYPHS);
+      alive.push(s);
+      if (s.age > s.life * 0.7 && Math.random() < 0.45) continue;
+      cellAt(s.x - s.vx * 90, s.y - s.vy * 90, ".", s.color);   // short trail
+      cellAt(s.x - s.vx * 45, s.y - s.vy * 45, ":", s.color);
+      cellAt(s.x, s.y, s.g, Math.random() < 0.1 ? pick(PALETTE) : s.color);
+    }
+    sparks = alive;
+    for (const p of pops) spawnSparks(p.x, p.y, 10, 0.55, [p.color, pick(PALETTE)], p.crackle - 1);
+  }
+
+  let lastNow = 0, clock = 0;
+  function frame(now) {
+    const raw = Math.min(48, now - (lastNow || now));
+    const dt = raw * SPEED;
+    lastNow = now;
+    if (!home.hidden) {
+      clock += dt;
+      if (!pointerActive) [tx, ty] = wander(clock);
+      // Slow follow: the eye glides toward the pointer and settles, like it is moving through liquid
+      vx = (vx + (tx - ex) * 0.06 * SPEED * FOLLOW) * (1 - 0.16 * SPEED);
+      vy = (vy + (ty - ey) * 0.06 * SPEED * FOLLOW) * (1 - 0.16 * SPEED);
+      ex += vx; ey += vy;
+      // Faster movement winds the spiral tighter, then it relaxes
+      energy = energy * (1 - 0.05 * SPEED) + Math.min(Math.hypot(vx, vy), 60) * 0.004 * SPEED;
+      render(clock);
+      drawFx(raw * FX_SPEED, clock);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // With reduced motion: a still splash of color instead of moving fireworks
+  function stillSpray(x, y) {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let k = 0; k < 70; k++) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * 140;
+      cellAt(x + Math.cos(a) * d, y + Math.sin(a) * d, pick(GLYPHS), pick(PALETTE));
+    }
+  }
+
+  const follow = e => {
+    tx = e.clientX; ty = e.clientY; pointerActive = true;
+    if (reduceMotion) { ex = tx; ey = ty; render(0); ctx.clearRect(0, 0, window.innerWidth, window.innerHeight); }
+  };
+  splash.addEventListener("pointermove", follow);
+  splash.addEventListener("pointerdown", e => {
+    follow(e);
+    if (reduceMotion) { stillSpray(e.clientX, e.clientY); return; }
+    burst(e.clientX, e.clientY);
+    energy += 3;
+  });
+  splash.addEventListener("pointerleave", () => {
+    pointerActive = false;
+    [tx, ty] = mid();
+    if (reduceMotion) { ex = tx; ey = ty; render(0); }
+  });
+  window.addEventListener("resize", () => { if (measure() !== false && reduceMotion) render(0); });
+  // Re-measure whenever you come back to the home page, in case the page was loaded or
+  // resized while another page was showing.
+  window.addEventListener("hashchange", () => { if (measure() !== false && reduceMotion) render(0); });
+
+  measure();
+  if (reduceMotion) render(0); else requestAnimationFrame(frame);
+</script>
+</body>
+</html>
